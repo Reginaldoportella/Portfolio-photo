@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { photos } from "@/data/photos";
 
@@ -36,10 +35,17 @@ export function FeaturedWork() {
                   className="object-cover transition duration-500 group-hover:scale-105"
                   sizes="(min-width: 768px) 33vw, 100vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <Badge>{photo.category}</Badge>
-                  <h3 className="mt-3 text-2xl font-bold text-white">{photo.title}</h3>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 flex flex-col gap-2 p-4 sm:p-5">
+                  <span className="inline-flex w-fit items-center text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-white/92">
+                    {photo.category}
+                  </span>
+                  {photo.location ? (
+                    <p className="flex items-center gap-1.5 text-xs leading-5 text-zinc-200/92 sm:text-sm">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                      <span className="line-clamp-2">{photo.location}</span>
+                    </p>
+                  ) : null}
                 </div>
               </div>
             </Link>

@@ -5,11 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { categories } from "@/data/categories";
 import type { Photo, PhotoCategory } from "@/types/photo";
-import { cn } from "@/lib/utils";
 
 type Filter = PhotoCategory | "Todos";
 
@@ -17,7 +14,10 @@ export function PortfolioGallery({ photos }: { photos: Photo[] }) {
   const [filter, setFilter] = useState<Filter>("Todos");
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
 
-  const filters = useMemo<Filter[]>(() => ["Todos", ...categories], []);
+  const filters = useMemo<Filter[]>(() => {
+    const uniqueCategories = Array.from(new Set(photos.map((photo) => photo.category)));
+    return ["Todos", ...uniqueCategories];
+  }, [photos]);
   const visiblePhotos = filter === "Todos" ? photos : photos.filter((photo) => photo.category === filter);
   const selectedIndex = selectedPhoto ? visiblePhotos.findIndex((photo) => photo.id === selectedPhoto.id) : -1;
 
@@ -64,6 +64,12 @@ export function PortfolioGallery({ photos }: { photos: Photo[] }) {
     };
   }, [selectedPhoto, showNextPhoto, showPreviousPhoto]);
 
+  useEffect(() => {
+    if (selectedPhoto && !visiblePhotos.some((photo) => photo.id === selectedPhoto.id)) {
+      setSelectedPhoto(null);
+    }
+  }, [selectedPhoto, visiblePhotos]);
+
   return (
     <div>
       <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
@@ -73,7 +79,7 @@ export function PortfolioGallery({ photos }: { photos: Photo[] }) {
             type="button"
             variant={filter === item ? "default" : "outline"}
             size="sm"
-            className="shrink-0"
+            className="shrink-0 whitespace-nowrap"
             onClick={() => setFilter(item)}
           >
             {item}
@@ -102,14 +108,15 @@ export function PortfolioGallery({ photos }: { photos: Photo[] }) {
                   className="object-cover transition duration-500 group-hover:scale-105"
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-90" />
-                <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <Badge>{photo.category}</Badge>
-                  <h3 className="mt-3 text-2xl font-bold text-white">{photo.title}</h3>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-black/5 to-transparent opacity-90" />
+                <div className="absolute bottom-0 left-0 right-0 flex flex-col gap-2 p-4 sm:p-5">
+                  <span className="inline-flex w-fit items-center text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-white/92">
+                    {photo.category}
+                  </span>
                   {photo.location ? (
-                    <p className="mt-2 inline-flex items-center gap-1 text-sm text-zinc-300">
-                      <MapPin className="h-4 w-4" />
-                      {photo.location}
+                    <p className="flex items-center gap-1.5 text-xs leading-5 text-zinc-200/92 sm:text-sm">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                      <span className="line-clamp-2">{photo.location}</span>
                     </p>
                   ) : null}
                 </div>
@@ -119,7 +126,7 @@ export function PortfolioGallery({ photos }: { photos: Photo[] }) {
         </AnimatePresence>
       </motion.div>
 
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {selectedPhoto ? (
           <motion.div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
@@ -132,24 +139,26 @@ export function PortfolioGallery({ photos }: { photos: Photo[] }) {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="relative flex max-h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-lg border border-border bg-card"
+              className="relative flex h-[92vh] w-full max-w-7xl items-center justify-center overflow-hidden rounded-[28px] border border-white/10 bg-black/95 shadow-2xl"
               onClick={(event) => event.stopPropagation()}
             >
               <button
                 type="button"
-                className="absolute right-4 top-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
+                className="absolute right-4 top-4 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur transition hover:bg-black/75 sm:right-5 sm:top-5"
                 onClick={() => setSelectedPhoto(null)}
                 aria-label="Fechar visualizacao"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="relative flex min-h-[58vh] items-center justify-center bg-black px-4 py-6 sm:px-6 lg:min-h-[78vh]">
+              <div className="relative h-full w-full bg-black px-4 py-14 sm:px-8 sm:py-8 lg:px-14">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.04),transparent_58%)]" />
+
                 {visiblePhotos.length > 1 ? (
                   <>
                     <button
                       type="button"
-                      className="absolute left-3 top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
+                      className="absolute left-3 top-1/2 z-30 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur transition hover:bg-black/75 sm:left-5 sm:h-12 sm:w-12"
                       onClick={showPreviousPhoto}
                       aria-label="Foto anterior"
                     >
@@ -158,7 +167,7 @@ export function PortfolioGallery({ photos }: { photos: Photo[] }) {
 
                     <button
                       type="button"
-                      className="absolute right-3 top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
+                      className="absolute right-3 top-1/2 z-30 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur transition hover:bg-black/75 sm:right-5 sm:h-12 sm:w-12"
                       onClick={showNextPhoto}
                       aria-label="Proxima foto"
                     >
@@ -167,42 +176,26 @@ export function PortfolioGallery({ photos }: { photos: Photo[] }) {
                   </>
                 ) : null}
 
-                <Image
-                  src={selectedPhoto.image}
-                  alt={selectedPhoto.alt}
-                  fill
-                  className="object-contain"
-                  sizes="100vw"
-                  priority
-                />
-              </div>
-
-              <div className="border-t border-border bg-card/95 p-6">
-                <div className="max-w-3xl">
-                  <Badge>{selectedPhoto.category}</Badge>
-                  <h2 className="mt-4 text-3xl font-black uppercase tracking-normal">{selectedPhoto.title}</h2>
-                  {selectedPhoto.location ? (
-                    <p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground">
-                      <MapPin className="h-4 w-4" />
-                      {selectedPhoto.location}
-                    </p>
-                  ) : null}
-                  {selectedPhoto.description ? (
-                    <p className="mt-5 leading-7 text-muted-foreground">{selectedPhoto.description}</p>
-                  ) : null}
-                  <p className="mt-4 text-sm text-muted-foreground">
-                    Visualizacao completa em alta area util para analisar enquadramento, foco e detalhes da foto.
-                  </p>
-                  {visiblePhotos.length > 1 ? (
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Use as setas laterais ou as teclas esquerda e direita para navegar.
-                    </p>
-                  ) : null}
-                </div>
-
-                <Button type="button" variant="outline" className={cn("mt-6 w-full sm:w-auto")} onClick={() => setSelectedPhoto(null)}>
-                  Fechar
-                </Button>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={selectedPhoto.id}
+                    initial={{ opacity: 0, scale: 0.985 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.985 }}
+                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    className="relative h-full w-full"
+                  >
+                    <Image
+                      src={selectedPhoto.image}
+                      alt={selectedPhoto.alt}
+                      fill
+                      className="select-none object-contain"
+                      sizes="(min-width: 1280px) 1180px, 100vw"
+                      priority
+                      draggable={false}
+                    />
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </motion.div>
           </motion.div>

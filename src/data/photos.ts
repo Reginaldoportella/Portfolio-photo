@@ -115,13 +115,4 @@ export const photos: Photo[] = [
     description:
       "Um estudo de volume, luz quente e contraste natural entre rocha e oceano.",
   },
-  {
-    id: "streetwear-campanha",
-    title: "Drop Local",
-    category: "Lifestyle",
-    image:
-      "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1400&q=85",
-    alt: "Editorial de moda lifestyle em ambiente externo",
-    description: "Imagem com linguagem de marca, rua e autenticidade.",
-  },
 ];
