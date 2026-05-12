@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 4%;
+  --foreground: 0 0% 96%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 96%;
+  --primary: 12 92% 58%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 210 8% 12%;
+  --secondary-foreground: 0 0% 96%;
+  --muted: 210 7% 13%;
+  --muted-foreground: 220 6% 66%;
+  --accent: 43 90% 56%;
+  --accent-foreground: 0 0% 6%;
+  --border: 210 7% 18%;
+  --input: 210 7% 16%;
+  --ring: 12 92% 58%;
+  --radius: 0.5rem;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(225, 67, 36, 0.1), transparent 26rem),
+    linear-gradient(180deg, #050505 0%, #0b0b0b 45%, #050505 100%);
+  color: hsl(var(--foreground));
+}
+
+::selection {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.container-shell {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.section-padding {
+  @apply py-16 sm:py-20 lg:py-24;
+}
